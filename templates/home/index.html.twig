@@ -1,0 +1,94 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Home - E-Commerce{% endblock %}
+
+{% block body %}
+<!-- Hero Section -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="p-5 bg-primary text-white rounded-3 text-center">
+            <h1 class="display-4 fw-bold">Welcome to E-Commerce Store</h1>
+            <p class="lead">Discover amazing products at unbeatable prices</p>
+            <a href="{{ path('app_products') }}" class="btn btn-light btn-lg mt-3">
+                <i class="bi bi-basket"></i> Shop Now
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Categories Section -->
+{% if categories is not empty %}
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="mb-4">Shop by Category</h2>
+        <div class="row g-3">
+            {% for category in categories|slice(0, 4) %}
+            <div class="col-6 col-md-3">
+                <a href="{{ path('app_products', {'category': category.id}) }}" class="text-decoration-none">
+                    <div class="card h-100 text-center border-2">
+                        <div class="card-body">
+                            <i class="bi bi-tag-fill fs-1 text-primary"></i>
+                            <h5 class="card-title mt-3">{{ category.name }}</h5>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Featured Products -->
+<div class="row">
+    <div class="col-12 mb-4">
+        <h2>Featured Products</h2>
+        <p class="text-muted">Check out our latest arrivals</p>
+    </div>
+
+    {% if featuredProducts is empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                No products available at the moment. Please check back later!
+            </div>
+        </div>
+    {% else %}
+        {% for product in featuredProducts %}
+        <div class="col-6 col-md-4 col-lg-3 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    {% if product.imageUrl %}
+                        <img src="{{ product.imageUrl }}" alt="{{ product.name }}" class="img-fluid rounded" style="width: 100%; height: 200px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="bi bi-image fs-1 text-muted"></i>
+                        </div>
+                    {% endif %}
+                    <h5 class="card-title mt-3">{{ product.name }}</h5>
+                    <p class="card-text text-muted small">{{ product.description|length > 50 ? product.description|slice(0, 50) ~ '...' : product.description }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="h5 mb-0 text-primary">${{ product.price|number_format(2) }}</span>
+                        <span class="badge {% if product.stock > 0 %}bg-success{% else %}bg-danger{% endif %}">
+                            {% if product.stock > 0 %}In Stock{% else %}Out of Stock{% endif %}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-0">
+                    <a href="{{ path('app_product_detail', {'id': product.id}) }}" class="btn btn-primary w-100">
+                        <i class="bi bi-eye"></i> View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{{ path('app_products') }}" class="btn btn-outline-primary btn-lg">
+            View All Products <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+</div>
+{% endblock %}

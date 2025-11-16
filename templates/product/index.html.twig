@@ -1,0 +1,92 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Products - E-Commerce{% endblock %}
+
+{% block body %}
+<h1 class="mb-4">Our Products</h1>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" action="{{ path('app_products') }}">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label for="search" class="form-label">Search</label>
+                    <input type="text" name="search" id="search" class="form-control" value="{{ search }}" placeholder="Search products...">
+                </div>
+                <div class="col-md-3">
+                    <label for="category" class="form-label">Category</label>
+                    <select name="category" id="category" class="form-select">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}" {% if selectedCategory == category.id %}selected{% endif %}>{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="min_price" class="form-label">Min Price</label>
+                    <input type="number" name="min_price" id="min_price" class="form-control" value="{{ minPrice }}" min="0" step="0.01">
+                </div>
+                <div class="col-md-2">
+                    <label for="max_price" class="form-label">Max Price</label>
+                    <input type="number" name="max_price" id="max_price" class="form-control" value="{{ maxPrice }}" min="0" step="0.01">
+                </div>
+                <div class="col-md-1 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Filter</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Products Grid -->
+<div class="row">
+    {% if products is empty %}
+        <div class="col-12">
+            <div class="alert alert-info">No products found matching your criteria.</div>
+        </div>
+    {% else %}
+        {% for product in products %}
+        <div class="col-6 col-md-4 col-lg-3 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    {% if product.imageUrl %}
+                        <img src="{{ product.imageUrl }}" alt="{{ product.name }}" class="img-fluid rounded" style="width: 100%; height: 200px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="bi bi-image fs-1 text-muted"></i>
+                        </div>
+                    {% endif %}
+                    <h5 class="card-title mt-3">{{ product.name }}</h5>
+                    <p class="card-text text-muted small">{{ product.description|length > 50 ? product.description|slice(0, 50) ~ '...' : product.description }}</p>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="h5 mb-0 text-primary">${{ product.price|number_format(2) }}</span>
+                        <span class="badge {% if product.stock > 0 %}bg-success{% else %}bg-danger{% endif %}">
+                            {% if product.stock > 0 %}Stock: {{ product.stock }}{% else %}Out of Stock{% endif %}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-0">
+                    <a href="{{ path('app_product_detail', {'id': product.id}) }}" class="btn btn-primary w-100">
+                        <i class="bi bi-eye"></i> View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<!-- Pagination -->
+{% if totalPages > 1 %}
+<nav>
+    <ul class="pagination justify-content-center">
+        {% for page in 1..totalPages %}
+            <li class="page-item {% if page == currentPage %}active{% endif %}">
+                <a class="page-link" href="{{ path('app_products', {'page': page, 'search': search, 'category': selectedCategory, 'min_price': minPrice, 'max_price': maxPrice}) }}">{{ page }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

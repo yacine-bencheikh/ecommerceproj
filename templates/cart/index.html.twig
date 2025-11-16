@@ -1,0 +1,196 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Shopping Cart - E-Commerce{% endblock %}
+
+{% block body %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="bi bi-cart3"></i> Shopping Cart
+        </h1>
+    </div>
+</div>
+
+{% if cart.items is empty %}
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-info text-center py-5">
+                <i class="bi bi-cart-x display-1 text-muted d-block mb-3"></i>
+                <h4>Your cart is empty</h4>
+                <p class="text-muted">Start shopping to add items to your cart!</p>
+                <a href="{{ path('app_products') }}" class="btn btn-primary mt-3">
+                    <i class="bi bi-shop"></i> Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Subtotal</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart.items %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if item.product.imageUrl %}
+                                            <img src="{{ item.product.imageUrl }}" alt="{{ item.product.name }}" class="rounded me-3" style="width: 80px; height: 80px; object-fit: cover;">
+                                        {% else %}
+                                            <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                                <i class="bi bi-image text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <h6 class="mb-0">
+                                                <a href="{{ path('app_product_detail', {'id': item.product.id}) }}" class="text-decoration-none">
+                                                    {{ item.product.name }}
+                                                </a>
+                                            </h6>
+                                            <small class="text-muted">{{ item.product.category }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="align-middle">
+                                    <strong>${{ item.price|number_format(2) }}</strong>
+                                </td>
+                                <td class="align-middle">
+                                    <form method="post" action="{{ path('app_cart_update', {'id': item.product.id}) }}" class="d-inline">
+                                        <div class="input-group" style="width: 130px;">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="decrementQuantity({{ item.product.id }})">
+                                                <i class="bi bi-dash"></i>
+                                            </button>
+                                            <input type="number" name="quantity" id="quantity-{{ item.product.id }}" class="form-control form-control-sm text-center" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" onchange="this.form.submit()">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="incrementQuantity({{ item.product.id }}, {{ item.product.stock }})">
+                                                <i class="bi bi-plus"></i>
+                                            </button>
+                                        </div>
+                                    </form>
+                                </td>
+                                <td class="align-middle">
+                                    <strong class="text-primary">${{ item.subtotal|number_format(2) }}</strong>
+                                </td>
+                                <td class="align-middle">
+                                    <form method="post" action="{{ path('app_cart_remove', {'id': item.product.id}) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Remove this item from cart?')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a href="{{ path('app_products') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Continue Shopping
+                </a>
+                <form method="post" action="{{ path('app_cart_clear') }}" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Clear all items from cart?')">
+                        <i class="bi bi-trash"></i> Clear Cart
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Order Summary</h5>
+                    <hr>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Items ({{ cart.totalItems }})</span>
+                        <span>${{ total|number_format(2) }}</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Shipping</span>
+                        <span class="text-success">FREE</span>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between mb-4">
+                        <strong>Total</strong>
+                        <strong class="text-primary h4">${{ total|number_format(2) }}</strong>
+                    </div>
+
+                    {% if app.user %}
+                        {% if app.user.isVerified %}
+                            <a href="{{ path('app_checkout') }}" class="btn btn-primary w-100 btn-lg">
+                                <i class="bi bi-credit-card"></i> Proceed to Checkout
+                            </a>
+                        {% else %}
+                            <div class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                Please verify your email to checkout.
+                            </div>
+                            <button class="btn btn-secondary w-100" disabled>
+                                Proceed to Checkout
+                            </button>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            Please login to checkout
+                        </div>
+                        <a href="{{ path('app_login') }}" class="btn btn-primary w-100 mb-2">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                        <a href="{{ path('app_register') }}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-person-plus"></i> Register
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-shield-check text-success"></i> Safe & Secure Checkout
+                    </h6>
+                    <small class="text-muted">
+                        Your payment information is encrypted and secure.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block javascripts %}
+<script>
+function incrementQuantity(productId, maxStock) {
+    const input = document.getElementById('quantity-' + productId);
+    const currentValue = parseInt(input.value);
+    if (currentValue < maxStock) {
+        input.value = currentValue + 1;
+        input.form.submit();
+    }
+}
+
+function decrementQuantity(productId) {
+    const input = document.getElementById('quantity-' + productId);
+    const currentValue = parseInt(input.value);
+    if (currentValue > 1) {
+        input.value = currentValue - 1;
+        input.form.submit();
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(composer install:*)",
+      "Bash(php bin/console doctrine:migrations:diff:*)",
+      "Bash(php bin/console doctrine:database:create:*)",
+      "Bash(php bin/console doctrine:migrations:migrate:*)",
+      "Bash(php bin/console doctrine:schema:drop:*)",
+      "Bash(php bin/console doctrine:schema:update:*)",
+      "Bash(php bin/console:*)",
+      "Bash(symfony serve:*)",
+      "Bash(dir:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
